@@ -30,7 +30,7 @@ multi sub MAIN('TEST') {
 
 multi sub longest-route(Str $input) {
     my %sorter = { r => 6, o => 1, y => 2, g => 3, b => 4, v => 5 };
-    "r{$input}".comb.sort( { %sorter{$^b} <=> %sorter{$^a} } )[1..*].join;
+    $input.comb.sort( { %sorter{$^b} <=> %sorter{$^a} } ).join;
 }
 
 multi sub MAIN(1, $input) { distance-travelled($input.IO.slurp.chomp).say}

@@ -6,6 +6,12 @@ multi sub MAIN('TEST') {
     is distance-travelled('vbgyor'), 30;
     is distance-travelled('vvvvvv'), 35;
 
+    is longest-route('rybryb'), 'rrbbyy';
+    is distance-travelled(longest-route('rybryb')), 32;
+    is longest-route('vrvbvg'), 'rvvvbg';
+    is distance-travelled(longest-route('vrvbvg')), 33;
+    is distance-travelled(longest-route('groovyyoyo')), 55;
+    is distance-travelled(longest-route('roygbvroygbvroygbv')), 103;
 
     is travel('r','o'), 1;
     is travel('r','y'), 2;
@@ -22,7 +28,13 @@ multi sub MAIN('TEST') {
     done-testing;
 }
 
+multi sub longest-route(Str $input) {
+    my %sorter = { r => 6, o => 1, y => 2, g => 3, b => 4, v => 5 };
+    "r{$input}".comb.sort( { %sorter{$^b} <=> %sorter{$^a} } )[1..*].join;
+}
+
 multi sub MAIN(1, $input) { distance-travelled($input.IO.slurp.chomp).say}
+multi sub MAIN(2, $input) { distance-travelled(longest-route($input.IO.slurp.chomp)).say }
 
 multi sub travel('r','r') { 6 }
 multi sub travel('r','o') { 1 }

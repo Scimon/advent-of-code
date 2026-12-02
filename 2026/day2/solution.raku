@@ -28,11 +28,6 @@ multi sub MAIN('TEST') {
     done-testing;
 }
 
-multi sub longest-route(Str $input) {
-    my %sorter = { r => 6, o => 1, y => 2, g => 3, b => 4, v => 5 };
-    $input.comb.sort( { %sorter{$^b} <=> %sorter{$^a} } ).join;
-}
-
 multi sub MAIN(1, $input) { distance-travelled($input.IO.slurp.chomp).say}
 multi sub MAIN(2, $input) { distance-travelled(longest-route($input.IO.slurp.chomp)).say }
 
@@ -80,4 +75,9 @@ multi sub travel('v','v') { 6 }
 
 sub distance-travelled(Str $input) {
     [+] "r{$input}".comb.rotor(2 => -1).map( -> $pair { travel($pair[0], $pair[1]) } );
+}
+
+multi sub longest-route(Str $input) {
+    my %sorter = { r => 6, o => 1, y => 2, g => 3, b => 4, v => 5 };
+    $input.comb.sort( { %sorter{$^b} <=> %sorter{$^a} } ).join;
 }

@@ -60,6 +60,31 @@ multi method orth-adjacent(Point $p) {
     }
 }
 
+multi method diag-adjacent(Point :point(:$p) ) { self.diag-adjacent($p)}
+
+multi method diag-adjacent(Point $p) {
+    gather {
+        for ( [-1,-1], [-1,1], [1,1],[1,-1] ) -> $d {
+            if ( self.in-bounds( x => $p.x + $d[0], y => $p.y + $d[1] ) ) {
+                take self.point-at( x => $p.x + $d[0], y => $p.y + $d[1] );
+            }
+        }
+    }
+}
+
+multi method all-adjacent(Point :point(:$p) ) { self.all-adjacent($p) }
+
+multi method all-adjacent(Point $p) {
+    gather {
+        for self.orth-adjacent($p) -> $adj {
+            take $adj;
+        }
+        for self.diag-adjacent($p) -> $adj {
+            take $adj;
+        }
+    }
+}
+
 method all-points() {
     gather {
         for $!min-y..$!max-y -> $y {

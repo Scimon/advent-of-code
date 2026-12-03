@@ -9,7 +9,7 @@ has Int $.max-y;
 has Str $.empty = '';
 
 submethod BUILD( :@lines ) {
-    $!points = Hash[Hash[T]].new;
+    $!points = Hash.new;
     my $y = 0;
     for @lines -> $line {
         $!max-x //= $line.codes-1;
@@ -27,10 +27,10 @@ submethod BUILD( :@lines ) {
 }
 
 method clone {
-    my $new-points = Hash[Hash[T]].new;
+    my $new-points = Hash.new;
     for $!points.keys -> $x {
         for $!points{$x}.keys -> $y {
-            $new-points{$x} //= Hash[T].new;
+            $new-points{$x} //= Hash.new;
             $new-points{$x}{$y} = $!points{$x}{$y}.clone;
         }
     }
@@ -71,7 +71,7 @@ method all-points() {
 }
 
 method add-point($point) {
-    $.points{$point.x} //= Hash[T].new;
+    $.points{$point.x} //= Hash.new;
     %.points{$point.x}{$point.y} = $point;
 }
 

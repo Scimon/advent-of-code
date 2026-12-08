@@ -86,3 +86,4 @@ multi sub MAIN(2, $filename) {
     my @rules = $filename.IO.lines.map({ $_.chomp });
     look-for("X", @rules);
 }
+

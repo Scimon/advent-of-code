@@ -34,3 +34,17 @@ sub parse-input(Str $input-file) {
     my $password-length = $0.Int;
     return ($seed, $password-start, $password-length);
 }
+
+multi sub MAIN('TEST') {
+    my %indices;
+    my $index = 0;
+    for 'abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc'.comb -> $c {
+        %indices{$c} //= [];
+        %indices{$c}.push($index);
+        $index++;
+    }
+    for %indices.keys.sort -> $char {
+        my $positions = %indices{$char};
+        say "$char: {@($positions).join(',')} {@($positions).rotor(2=>-1).map({ $_[1]-$_[0] }).join(',')}";
+    }
+}

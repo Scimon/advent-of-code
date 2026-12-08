@@ -7,6 +7,7 @@ class Point {
 sub look-for(Str $needle, @rules) {
     my %points;
     my %x-y-to-points;
+    my %betweens;
 
     my $top = '';
     while @rules {
@@ -42,6 +43,10 @@ sub look-for(Str $needle, @rules) {
                 }
             }
             when /^ $<id>=(\D+) " is between " $<from1>=(\D+) " and " $<from2>=(\D+) $/ {
+                %betweens{"{$<from1>.Str},{$<from2>.Str}"} //= [];
+                %betweens{"{$<from1>.Str},{$<from2>.Str}"}.push($<id>.Str);
+                %betweens{"{$<from2>.Str},{$<from1>.Str}"} //= [];
+                %betweens{"{$<from2>.Str},{$<from1>.Str}"}.push($<id>.Str);
                 if ( (%points{$<from1>.Str}:exists) && (%points{$<from2>.Str}:exists) ) {
                     my $from1 = %points{$<from1>.Str};
                     my $from2 = %points{$<from2>.Str};
@@ -64,7 +69,16 @@ sub look-for(Str $needle, @rules) {
                     %x-y-to-points{"{2 * $id.x - $from2.x},{2 * $id.y - $from2.y}"}.push($<from1>.Str);
                     $top = '';
                 } else {
-                    @rules.push($rule);
+                    my $found-alias = False;
+                    for %betweens.kv -> $key, $ids {
+                        for $ids -> $pid {
+                            if %points{$pid}:exists {
+                                $found-alias = True;
+                                %points{$<id>.Str} = Point.new( x => %points{$pid}.x, y => %points{$pid}.y);
+                            }
+                        }
+                    }
+                    @rules.push($rule) unless $found-alias;
                 }
             }
         }

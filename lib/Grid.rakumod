@@ -118,4 +118,5 @@ method gist() {
     return @out.map(*.join('')).join("\n");
 }
 
-method in-bounds(:$x,:$y) { $!min-x <= $x <= $!max-x && $!min-y <= $y <= $!max-y; }
+multi method in-bounds(Int $x, Int $y) { self.in-bounds(x => $x, y => $y) }
+multi method in-bounds(:$x,:$y) { $!min-x <= $x <= $!max-x && $!min-y <= $y <= $!max-y; }

@@ -47,15 +47,20 @@ class Trace does Point {
 
     multi method solve(Str $) {  }
 
+    my regex N-LEFT { '.'|<&X-LEFT> };
+    my regex N-RIGHT { '.'|<&X-RIGHT> };
+    my regex N-ABOVE { '.'|<&X-ABOVE> };
+    my regex N-BELOW { '.'|<&X-BELOW> };
+
     method possible(Str $surround) {
         my @possible = [];
         given $surround {
-            when / . . <&RIGHT>  <&BELOW> / { @possible.push('F'); proceed; }
-            when / <&LEFT>  . <&RIGHT>  . / { @possible.push('-'); proceed; }
-            when / <&LEFT>  . . <&BELOW> / { @possible.push('7'); proceed; }
-            when / . <&ABOVE>  . <&BELOW> / { @possible.push('|'); proceed; }
-            when / . <&ABOVE>  <&RIGHT>  . / { @possible.push('L'); proceed; }
-            when / <&LEFT>  <&ABOVE>  . . / { @possible.push('J'); proceed; }
+            when / <&N-LEFT> <&N-ABOVE> <&RIGHT>   <&BELOW> / { @possible.push('F'); proceed; }
+            when / <&LEFT>   <&N-ABOVE> <&RIGHT>   <&N-BELOW> / { @possible.push('-'); proceed; }
+            when / <&LEFT>   <&N-ABOVE> <&N-RIGHT> <&BELOW> / { @possible.push('7'); proceed; }
+            when / <&N-LEFT> <&ABOVE>   <&N-RIGHT> <&BELOW> / { @possible.push('|'); proceed; }
+            when / <&N-LEFT> <&ABOVE>   <&RIGHT>   <&N-BELOW> / { @possible.push('L'); proceed; }
+            when / <&LEFT>   <&ABOVE>   <&N-RIGHT> <&N-BELOW> / { @possible.push('J'); proceed; }
         }
         return @possible;
     }
@@ -240,5 +245,8 @@ multi sub MAIN(2, $file) {
     my $board = Board.new(lines => $file.IO.lines);
     $board.solve();
     $board.loop-check.say;
-    $board.least-possible().say;
+    my $l = $board.least-possible();
+    $l.say;
+    $l.possible($board.surround($l)).say;
+    
 }
